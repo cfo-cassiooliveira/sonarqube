@@ -2,8 +2,22 @@
 
 SonarQube **Community Build 26.11** + PostgreSQL 17 em Docker, **provisionado automaticamente**: troca da senha
 padrão, acesso anônimo bloqueado, Quality Gate do workspace como padrão, projetos e tokens de análise. Os projetos
-[legado](../legado), [Site-Principal](../Site-Principal), [Site-Menu](../Site-Menu) e [keycloak](../keycloak) são analisados aqui.
+[legado](https://github.com/cfo-cassiooliveira/legado-cadastro-usuarios), [Site-Principal](https://github.com/cfo-cassiooliveira/Site-Principal), [Site-Menu](https://github.com/cfo-cassiooliveira/Site-Menu), [keycloak](https://github.com/cfo-cassiooliveira/Keycloak)
+e [cadastro](https://github.com/cfo-cassiooliveira/cadastro) são analisados aqui.
 Decisões: [ADR-0001](docs/adr/0001-stack-sonarqube-community.md).
+
+## Destaques técnicos
+
+- [Quality Gate como código](provisioning/provision.sh): o critério de aprovação é versionado e ajustes feitos pela UI nas condições são desfeitos no provisionamento seguinte.
+- [Provisionamento idempotente](provisioning/provision.sh): um ambiente novo fica pronto sem passos na UI e a configuração pode ser reaplicada.
+- [Um token de análise por projeto](provisioning/provision.sh): um token vazado não serve para analisar os outros projetos.
+- [Scanner em Docker com espera do gate](scripts/scan.sh): nada instalado no host, e reprovação vira código de saída.
+- [Smoke que exige reprovação](scripts/smoke-test.sh): detecta um gate que aprovaria código com problemas.
+
+## Uso de IA
+
+Este projeto foi desenvolvido com auxílio de IA (**Claude Code**), na implementação e em code review. As decisões de
+arquitetura estão registradas nas ADRs, e as mudanças passam por testes automatizados e CI antes de entrar na `master`.
 
 ## Pré-requisito do host: `vm.max_map_count`
 
@@ -38,7 +52,7 @@ docker compose -f docker-compose.yml -f docker-compose.graylog.yml up -d
 | Admin | A senha padrão `admin/admin` é trocada pela `SONAR_ADMIN_PASSWORD` |
 | Segurança | `sonar.forceAuthentication=true` (anônimo recebe 401) e projetos novos privados |
 | Quality Gate `Workspace Way` (padrão) | Código novo: **0 issues**, **cobertura ≥ 80%**, **duplicação ≤ 3%**, **100% dos hotspots revisados** (Constituição, Art. V.3) |
-| Projetos ([`projects.json`](provisioning/projects.json)) | `legado-cadastro-usuarios`, `site-principal`, `site-menu`, `keycloak` |
+| Projetos ([`projects.json`](provisioning/projects.json)) | `legado-cadastro-usuarios`, `site-principal`, `site-menu`, `keycloak`, `cadastro` |
 | Tokens | Um token de análise **por projeto** (só analisa aquele projeto), salvo em `.tokens/<key>.token` |
 
 As condições do gate são sincronizadas a cada execução: alterações feitas pela UI são desfeitas (o script é a fonte da
@@ -102,4 +116,4 @@ em código novo, **reprova** pela condição `new_violations`. O projeto sintét
 
 ## Grafana
 
-O `../grafana` mostra o volume e os erros dos logs do SonarQube (dashboard `sonarqube-infra`); veja [../grafana](../grafana/README.md).
+O Grafana do workspace mostra o volume e os erros dos logs do SonarQube (dashboard `sonarqube-infra`); veja [workspace-grafana](https://github.com/cfo-cassiooliveira/workspace-grafana).

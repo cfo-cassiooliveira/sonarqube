@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Parte do smoke test que conversa com a Web API (roda dentro da imagem do provisioner, que tem curl e jq).
 # Chamado pelo scripts/smoke-test.sh; não use direto. Subcomandos: checks | prepare | verify | cleanup
+# Dentro do container para o host não precisar de jq. O código de saída é o número de verificações que falharam.
 set -euo pipefail
 
 : "${SONAR_URL:?}" "${SONAR_ADMIN_PASSWORD:?}" "${SONAR_SYSTEM_PASSCODE:?}"

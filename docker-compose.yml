@@ -51,6 +51,7 @@ services:
       - sonarqube-extensions:/opt/sonarqube/extensions
       - sonarqube-logs:/opt/sonarqube/logs
     networks: [sonarqube-internal, quality]
+    # GREEN, e não só porta aberta: o provisioner depende deste estado para chamar a Web API.
     healthcheck:
       test: ["CMD-SHELL", "curl -fs -H \"X-Sonar-Passcode: $$SONAR_WEB_SYSTEMPASSCODE\" http://localhost:9000/api/system/health | grep -q GREEN"]
       interval: 10s
@@ -61,6 +62,8 @@ services:
 
   provisioner:
     # Cria/atualiza (idempotente) senha do admin, segurança, Quality Gate, projetos e tokens pela Web API.
+    # Roda uma vez e sai: a configuração fica no git e é refeita num ambiente novo, sem passos na UI. Script e projects.json
+    # são copiados para a imagem: mudança neles pede --build.
     build: ./provisioning
     # No Linux o host lê os tokens gravados em .tokens/: rode com o seu UID/GID (PROVISIONER_UID/PROVISIONER_GID no
     # ambiente). No Docker Desktop (Windows/macOS) o dono do arquivo não importa e vale o padrão (nobody).
@@ -76,6 +79,7 @@ services:
     networks: [sonarqube-internal]
     restart: "no"
 
+# O PostgreSQL fica fora da rede dos scanners: quem analisa só precisa alcançar o SonarQube.
 networks:
   sonarqube-internal: {}
   # Rede compartilhada com nome fixo: scanners em Docker de outros projetos entram nela.

@@ -2,6 +2,8 @@
 # Provisionamento idempotente do SonarQube pela Web API: senha do admin, segurança, Quality Gate padrão,
 # projetos registrados e um token de análise por projeto.
 # Pode rodar a cada "docker compose up": o que já existe é mantido; as condições do Quality Gate são sincronizadas.
+# Quality Gate como código: a regra de aprovação é revisada por diff e não depende de cliques na UI.
+# Limite: remover um projeto do projects.json não o apaga do servidor nem revoga o token.
 set -euo pipefail
 
 : "${SONAR_URL:?SONAR_URL is required}"
@@ -12,6 +14,7 @@ QUALITY_GATE="Workspace Way"
 DEFAULT_ADMIN_PASSWORD="admin"
 
 # Condições do Quality Gate (Constituição Art. V.3): métrica, operador e limite, sempre sobre código novo.
+# Só código novo: um projeto com dívida antiga adota o gate sem corrigir tudo antes. Custo: o código antigo não é cobrado.
 QUALITY_GATE_CONDITIONS='[
   {"metric": "new_violations",                 "op": "GT", "error": "0"},
   {"metric": "new_coverage",                   "op": "LT", "error": "80"},
@@ -86,7 +89,8 @@ ensure_quality_gate() {
   api POST /api/qualitygates/set_as_default "name=${QUALITY_GATE}" >/dev/null
 }
 
-# O script é a fonte da verdade: cria, corrige ou remove condições até ficarem iguais às declaradas.
+# O script é a fonte da verdade: cria, corrige ou remove condições até ficarem iguais às declaradas. Sem remover as
+# extras, um ajuste feito pela UI sobreviveria e o gate real divergiria do versionado.
 sync_quality_gate_conditions() {
   local current
   current="$(api GET /api/qualitygates/show "name=${QUALITY_GATE}" | jq -c '.conditions // []')"
@@ -125,6 +129,7 @@ ensure_project() {
 }
 
 # Um token de análise por projeto (privilégio mínimo). O valor só existe no arquivo; nunca vai para o log.
+# Custo: o token fica em texto no host (.tokens/, fora do git).
 ensure_project_token() {
   local key="$1"
   local token_name="analysis-${key}" token_file="${TOKENS_DIR}/${key}.token"

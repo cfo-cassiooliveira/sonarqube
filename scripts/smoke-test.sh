@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test ponta a ponta do SonarQube: confere o provisionamento (saúde, acesso anônimo, Quality Gate, projetos,
 # tokens) e faz duas análises reais de um projeto sintético: a 1ª (limpa) aprova e a 2ª (com issues novas) reprova.
+# As duas análises provam que o gate aprova e também reprova: um gate que sempre passa pareceria saudável. A causa da
+# reprovação é conferida pela API, porque uma falha qualquer do scanner também daria código de saída diferente de zero.
 # Uso (na raiz do projeto, com o stack de pé): ./scripts/smoke-test.sh
 set -euo pipefail
 

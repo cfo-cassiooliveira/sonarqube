@@ -3,6 +3,8 @@
 # Termina com erro se o Quality Gate reprovar. O projeto precisa de um sonar-project.properties na raiz.
 # Uso: <caminho>/sonarqube/scripts/scan.sh <pasta-do-projeto> [-Dpropriedade=valor ...]
 # Token: SONAR_TOKEN do ambiente ou o arquivo .tokens/<projectKey>.token gerado pelo provisionamento.
+# Scanner em Docker: o projeto analisado não precisa de Java nem de scanner instalado no host. A espera pelo gate faz a
+# reprovação virar código de saída, utilizável por outros scripts; sem ela o scanner terminaria antes do veredito.
 set -euo pipefail
 
 SCANNER_IMAGE="sonarsource/sonar-scanner-cli:12.3.1.4302_8.3.1@sha256:38207bba3d98c8ce6f6c051ea2b9f05a24480da78c9ee5945ceafc3d9de02b88"
