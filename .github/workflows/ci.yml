@@ -8,6 +8,7 @@ on:
     branches: [master, 'DEV-*']
   pull_request:
 
+# O token do job só lê o repositório: nenhum passo escreve nele.
 permissions:
   contents: read
 
@@ -15,6 +16,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Ferramentas por digest e actions por SHA: uma tag republicada não muda o que o CI executa. Custo: atualização manual.
 env:
   SHELLCHECK_IMAGE: koalaman/shellcheck:v0.10.0@sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
   GITLEAKS_IMAGE: zricethezav/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854
@@ -29,6 +31,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: docker run --rm -v "$PWD:/mnt" -w /mnt "$SHELLCHECK_IMAGE" -S warning scripts/*.sh provisioning/*.sh
 
+  # Histórico completo: um segredo removido em commit posterior continua acessível no repositório.
   secrets:
     name: gitleaks (segredos em todo o histórico)
     runs-on: ubuntu-latest
@@ -50,6 +53,7 @@ jobs:
           docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" fs --scanners misconfig,secret
           --severity HIGH,CRITICAL --skip-version-check --exit-code 1 /src
 
+  # Sobe o SonarQube de verdade: mudança na Web API ou no Quality Gate não aparece em lint. Custo: o job mais demorado.
   smoke:
     name: stack + provisionamento + smoke test
     runs-on: ubuntu-latest

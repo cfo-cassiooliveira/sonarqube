@@ -1,4 +1,6 @@
-# Integração opcional com o Graylog (projeto C:\Workspace\graylog). Requer o Graylog de pé antes.
+# Integração opcional com o Graylog (projeto C:\Workspace\graylog). Separada para a stack subir sem depender dele.
+# GELF por UDP: os containers sobem e não travam com o Graylog fora. Custo: o que for enviado nesse período não chega a
+# ele (sem confirmação nem reenvio).
 # Uso:
 #   docker compose -f docker-compose.yml -f docker-compose.graylog.yml up -d
 #
