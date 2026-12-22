@@ -52,7 +52,7 @@ docker compose -f docker-compose.yml -f docker-compose.graylog.yml up -d
 | Admin | A senha padrão `admin/admin` é trocada pela `SONAR_ADMIN_PASSWORD` |
 | Segurança | `sonar.forceAuthentication=true` (anônimo recebe 401) e projetos novos privados |
 | Quality Gate `Workspace Way` (padrão) | Código novo: **0 issues**, **cobertura ≥ 80%**, **duplicação ≤ 3%**, **100% dos hotspots revisados** (Constituição, Art. V.3) |
-| Projetos ([`projects.json`](provisioning/projects.json)) | `legado-cadastro-usuarios`, `site-principal`, `site-menu`, `keycloak`, `cadastro` |
+| Projetos ([`projects.json`](provisioning/projects.json)) | `legado-cadastro-usuarios`, `site-principal`, `site-menu`, `keycloak`, `cadastro`, `site-holyplace` |
 | Tokens | Um token de análise **por projeto** (só analisa aquele projeto), salvo em `.tokens/<key>.token` |
 
 As condições do gate são sincronizadas a cada execução: alterações feitas pela UI são desfeitas (o script é a fonte da

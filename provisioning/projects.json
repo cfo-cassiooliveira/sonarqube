@@ -3,5 +3,6 @@
   { "key": "site-principal", "name": "Site Principal" },
   { "key": "site-menu", "name": "Site Menu" },
   { "key": "keycloak", "name": "Keycloak" },
-  { "key": "cadastro", "name": "Cadastro" }
+  { "key": "cadastro", "name": "Cadastro" },
+  { "key": "site-holyplace", "name": "Site Holy Place" }
 ]
