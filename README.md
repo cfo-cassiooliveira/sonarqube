@@ -45,6 +45,15 @@ Com o Graylog de pé, os logs do SonarQube e do PostgreSQL vão para o stream `S
 docker compose -f docker-compose.yml -f docker-compose.graylog.yml up -d
 ```
 
+## Acesso pelo DBX (opcional, só local)
+
+O `docker-compose.dbx.yml` publica o PostgreSQL em `127.0.0.1:5433` (a 5432 fica com o do Keycloak) para o cliente de
+banco DBX. Sem ele a porta fica fechada:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dbx.yml up -d
+```
+
 ## O que é provisionado (`provisioning/provision.sh`, idempotente)
 
 | Item | Detalhe |
