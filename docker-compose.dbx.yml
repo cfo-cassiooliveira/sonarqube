@@ -1,0 +1,7 @@
+# Uso local com o DBX (cliente de banco): publica o PostgreSQL só no loopback do host.
+# Porta 5433 no host porque a 5432 fica com o PostgreSQL do Keycloak.
+# Sobe com: docker compose -f docker-compose.yml -f docker-compose.dbx.yml up -d
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"
